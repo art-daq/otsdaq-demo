@@ -16,7 +16,6 @@
 ///
 ///
 #include <arpa/inet.h>
-#include <cinttypes>  // PRIX64: uint64_t is not long on 32-bit ARM
 #include <errno.h>
 #include <netdb.h>
 #include <netinet/in.h>
@@ -26,6 +25,7 @@
 #include <sys/socket.h>
 #include <sys/types.h>
 #include <unistd.h>
+#include <cinttypes>  // PRIX64: uint64_t is not long on 32-bit ARM
 #include <cmath>
 #include <iomanip>
 #include <iostream>
@@ -125,7 +125,8 @@ unsigned int fillBurstPayload(char*     buff,
 {
 	if(data_mode == 0)
 	{
-		uint64_t count64 = (uint64_t)count;  // 8 bytes on the wire; time_t is 4 bytes on 32-bit ARM
+		uint64_t count64 =
+		    (uint64_t)count;  // 8 bytes on the wire; time_t is 4 bytes on 32-bit ARM
 		memcpy((void*)&buff[txOffset], (void*)&count64, 8);
 		return txOffset + 8;
 	}
@@ -576,7 +577,8 @@ int main(int argc, char** argv)
 					                           packetSz,
 					                           0,
 					                           (struct sockaddr*)&their_addr,
-					                           addr_len)) == -1)  // the length recvfrom reported; macOS rejects the larger sizeof(sockaddr_storage) with EINVAL
+					                           addr_len)) ==
+					   -1)  // the length recvfrom reported; macOS rejects the larger sizeof(sockaddr_storage) with EINVAL
 					{
 						perror("hw: sendto");
 						exit(1);

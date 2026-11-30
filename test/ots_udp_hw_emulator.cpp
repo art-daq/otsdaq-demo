@@ -25,6 +25,7 @@
 #include <sys/socket.h>
 #include <sys/types.h>
 #include <unistd.h>
+#include <cinttypes>  // PRIX64: uint64_t is not long on 32-bit ARM
 #include <cmath>
 #include <iomanip>
 #include <iostream>
@@ -124,7 +125,9 @@ unsigned int fillBurstPayload(char*     buff,
 {
 	if(data_mode == 0)
 	{
-		memcpy((void*)&buff[txOffset], (void*)&count, 8);
+		uint64_t count64 =
+		    (uint64_t)count;  // 8 bytes on the wire; time_t is 4 bytes on 32-bit ARM
+		memcpy((void*)&buff[txOffset], (void*)&count64, 8);
 		return txOffset + 8;
 	}
 
@@ -228,7 +231,9 @@ int makeSocket(const char* ip, int port, struct addrinfo*& p)
 		return -1;
 	}
 
-	freeaddrinfo(servinfo);
+	// Do NOT freeaddrinfo(servinfo) here: p (returned through the reference argument) points into
+	// that list and main() keeps using p->ai_addr / p->ai_addrlen for every streaming sendto().
+	// Freeing it left p dangling (same bug as the Console forwarder): garbage address on macOS.
 
 	return sockfd;
 }
@@ -443,7 +448,7 @@ int main(int argc, char** argv)
 
 					__COUT__ << std::hex << ":::"
 					         << "Read address: 0x" << std::hex << addr;
-					__PRINTF__(" 0x%16.16lX \n", addr);
+					__PRINTF__(" 0x%16.16" PRIX64 " \n", addr);
 
 					// setup response packet based on address
 					buff[handlerIndex + 0] = 0;  // read type
@@ -572,7 +577,8 @@ int main(int argc, char** argv)
 					                           packetSz,
 					                           0,
 					                           (struct sockaddr*)&their_addr,
-					                           sizeof(struct sockaddr_storage))) == -1)
+					                           addr_len)) ==
+					   -1)  // the length recvfrom reported; macOS rejects the larger sizeof(sockaddr_storage) with EINVAL
 					{
 						perror("hw: sendto");
 						exit(1);
@@ -590,7 +596,7 @@ int main(int argc, char** argv)
 					memcpy((void*)&addr, (void*)&buff[handlerIndex + RX_ADDR_OFFSET], 8);
 					__COUT__ << std::hex << ":::"
 					         << "Write address: 0x" << std::hex << addr;
-					__PRINTF__(" 0x%16.16lX \n", addr);
+					__PRINTF__(" 0x%16.16" PRIX64 " \n", addr);
 
 					switch(addr)  // define address space
 					{

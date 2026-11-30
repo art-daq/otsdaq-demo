@@ -98,7 +98,7 @@ std::vector<std::string> HistoReceiver::readPacket(TDirectory*        topDirecto
 		MergeMode mode = MergeMode::Add;
 		if(directoryName.find(":") != std::string::npos)
 		{
-			mode          = parseMergeMode(directoryName.substr(directoryName.find(":") + 1));
+			mode = parseMergeMode(directoryName.substr(directoryName.find(":") + 1));
 			directoryName = directoryName.substr(0, directoryName.find(":"));
 		}
 

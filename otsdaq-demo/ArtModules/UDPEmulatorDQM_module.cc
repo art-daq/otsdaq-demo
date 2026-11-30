@@ -66,10 +66,10 @@ class ots::UDPEmulatorDQM : public art::EDAnalyzer
 	void fillFromFragment(const artdaq::Fragment& fragment);
 	void sendHistograms(void);
 
-	static constexpr unsigned int packetHeaderSizeBytes  = 2;
-	static constexpr unsigned int counterSizeBytes       = 8;
-	static constexpr uint8_t      firstBurstPacketType   = 1;
-	static constexpr uint8_t      middleBurstPacketType  = 2;
+	static constexpr unsigned int packetHeaderSizeBytes = 2;
+	static constexpr unsigned int counterSizeBytes      = 8;
+	static constexpr uint8_t      firstBurstPacketType  = 1;
+	static constexpr uint8_t      middleBurstPacketType = 2;
 
 	std::string  rawDataLabel_;
 	std::string  fragmentType_;

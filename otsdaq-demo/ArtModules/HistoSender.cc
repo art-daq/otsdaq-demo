@@ -127,7 +127,8 @@ bool HistoSender::sendHistograms(
 }
 
 //==============================================================================
-bool HistoSender::sendGraphs(std::map<std::string, std::vector<TGraph*>>& graphsByDirectory)
+bool HistoSender::sendGraphs(
+    std::map<std::string, std::vector<TGraph*>>& graphsByDirectory)
 {
 	TBufferFile packetBuffer(TBufferFile::kWrite);
 	for(auto& directoryAndGraphs : graphsByDirectory)

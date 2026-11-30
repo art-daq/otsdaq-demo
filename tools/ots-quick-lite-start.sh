@@ -422,7 +422,7 @@ function ots_discover_repos()
     # otsdaq and the three standard repos come first (in that order); any other
     # srcs/otsdaq-*/ directory with a CMakeLists.txt (e.g. an experiment repo such as
     # otsdaq-td-ims-asic) follows, alphabetically, so it builds after otsdaq.
-    local srcs=$1 known="otsdaq otsdaq-components otsdaq-utilities otsdaq-demo" r d
+    local srcs=$1 known="otsdaq otsdaq-components otsdaq-utilities otsdaq-utilities-web otsdaq-demo" r d
     for r in $known; do
         [ -f $srcs/$r/CMakeLists.txt ] && echo $r
     done
@@ -599,7 +599,7 @@ cd $Base
 test -L srcs && rm srcs
 mkdir -p srcs
 cd srcs
-for pkg in otsdaq otsdaq-components otsdaq-utilities otsdaq-demo;do
+for pkg in otsdaq otsdaq-components otsdaq-utilities otsdaq-utilities-web otsdaq-demo;do
     checkout_package $pkg
 done
 cd $Base
@@ -638,7 +638,9 @@ if [ -d \$SCRIPT_DIR/local/install ]; then
         export OTSDAQ_UTILITIES_DIR=\${OTSDAQ_UTILITIES_DIR:-\$SCRIPT_DIR/local/install}
 
         # in ots-develop mode, set WebPath because OTSDAQ_UTILITIES_DIR is not setup
-        if [ -d \$SCRIPT_DIR/srcs/otsdaq-utilities/WebGUI ]; then
+        if [ -d \$SCRIPT_DIR/srcs/otsdaq-utilities-web/WebGUI ]; then
+                export OTSDAQ_WEB_PATH=\$SCRIPT_DIR/srcs/otsdaq-utilities-web/WebGUI
+        elif [ -d \$SCRIPT_DIR/srcs/otsdaq-utilities/WebGUI ]; then
                 export OTSDAQ_WEB_PATH=\$SCRIPT_DIR/srcs/otsdaq-utilities/WebGUI
         else
                 export OTSDAQ_WEB_PATH=\$(readlink -f "\$OTSDAQ_UTILITIES_LIB/../WebGUI")
@@ -758,7 +760,9 @@ if ! [ -d Data ] && ! [ -d databases ]; then
       || { echo "ERROR: srcs/otsdaq-demo/tools/get_tutorial_data.sh not found"; exit 1; }
     export USER_DATA="$Base/Data"
     export ARTDAQ_DATABASE_URI="filesystemdb://$Base/databases/filesystemdb/test_db"
-    ./get_tutorial_data.sh
+    # first_demo_waveform: first_demo with the Visualizer in waveform mode, which needs no ROOT
+    # (first_demo's ROOT histogram consumer cannot load in otsdaq lite, so Configure would fail)
+    ./get_tutorial_data.sh --tutorial first_demo_waveform
     rm -rf $Base/tmp/script_log; mv $Base/script_log $Base/tmp/ 2>/dev/null
     rm -f get_tutorial_data.sh
     [ -d Data ] && [ -d databases ] || { echo "ERROR: get_tutorial_data.sh did not create Data/ and databases/ (see $Base/tmp/script_log)"; exit 1; }

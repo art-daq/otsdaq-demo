@@ -305,9 +305,11 @@ source $spackdir/share/spack/setup-env.sh
 
 spack load --first gcc${gccver:+@${gccver}}
 spack env activate ${env_to_activate}
-pushd $Base
-spack mpd select .
-popd
+if [ -d $Base/srcs ]; then
+  pushd $Base
+  spack mpd select .
+  popd
+fi
 
 #handle using ots-develop local install area
 if [ -d \$SCRIPT_DIR/local/install ]; then

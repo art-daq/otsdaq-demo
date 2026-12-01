@@ -90,9 +90,7 @@ class ots::DataGenFragment
 	///
 	/// End of the data, returned as a pointer
 	DataBlob const* dataEnd() const
-	{
-		return dataBegin() + (artdaq_Fragment_.dataSize() / sizeof(DataBlob));
-	}
+	{ return dataBegin() + (artdaq_Fragment_.dataSize() / sizeof(DataBlob)); }
 
   protected:
 	/// header_() simply takes the address of the start of this overlay's

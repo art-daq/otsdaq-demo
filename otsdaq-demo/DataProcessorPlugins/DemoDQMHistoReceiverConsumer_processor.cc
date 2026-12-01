@@ -39,9 +39,7 @@ DemoDQMHistoReceiverConsumer::DemoDQMHistoReceiverConsumer(
 
 //==============================================================================
 DemoDQMHistoReceiverConsumer::~DemoDQMHistoReceiverConsumer(void)
-{
-	DQMHistosBase::closeFile();
-}
+{ DQMHistosBase::closeFile(); }
 
 //==============================================================================
 void DemoDQMHistoReceiverConsumer::startProcessingData(std::string runNumber)

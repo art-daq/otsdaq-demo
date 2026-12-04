@@ -304,6 +304,7 @@ export SPACK_USER_CACHE_PATH=$Base/.spack-cache
 source $spackdir/share/spack/setup-env.sh
 
 spack load --first gcc${gccver:+@${gccver}}
+spack load --first ninja
 spack env activate ${env_to_activate}
 if [ -d $Base/srcs ]; then
   pushd $Base

@@ -12,7 +12,7 @@ cmake_minimum_required (VERSION 3.19 FATAL_ERROR)
 
 find_package(cetmodules 3.16.00 REQUIRED)
 
-project(otsdaq-demo VERSION 3.12.00)
+project(otsdaq-demo VERSION 4.00.00)
 
 include(CetCMakeEnv)
 include(SetCompilerFlags)
@@ -38,6 +38,9 @@ cet_set_compiler_flags(DIAGS VIGILANT
  NO_UNDEFINED
  EXTRA_FLAGS -pedantic -D_LIBCPP_ENABLE_CXX17_REMOVED_FEATURES=1 ${DT_FLAG}
  )
+if(APPLE) # Apple clang warns where gcc does not (deprecated sprintf, ...): keep -Werror on Linux, warn on macOS
+	add_compile_options(-Wno-error)
+endif()
 
 # Debug streamer.
 string(TOUPPER ${CMAKE_BUILD_TYPE} BTYPE_UC)
@@ -74,6 +77,15 @@ endif()
 
 find_package(otsdaq 2.06.06 REQUIRED)
 find_package(otsdaq-components 2.06.06 REQUIRED)
+if(NOT DEFINED ENV{OTS_LITE})
+	find_package(otsdaq-artdaqinterface 1.00.00 REQUIRED) # artdaq-ots overlays for the art modules
+endif()
+if(DEFINED ENV{OTS_LITE})
+	message("!!! OTS_LITE build: skipping artdaq and ROOT !!!")
+	if(DEFINED ENV{OTS_MAXLITE})
+		add_definitions(-DOTS_LITE -DOTS_MAXLITE) # no TRACE/messagefacility/cetlib/fhiclcpp/Boost
+	endif()
+endif()
 
 # Code
 add_subdirectory(otsdaq-demo)

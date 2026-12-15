@@ -1,3 +1,4 @@
+#include <functional>
 #include <iostream>
 #include <set>
 #include "otsdaq-demo/FEInterfaces/myNewInterface.h"

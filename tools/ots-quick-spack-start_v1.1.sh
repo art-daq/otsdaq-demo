@@ -372,7 +372,7 @@ function mtidy() {
   if [ \`grep -c COMPILE_COMMANDS srcs/CMakeLists.txt\` -eq 0 ]; then
     sed -i '/^project/a\set(CMAKE_EXPORT_COMPILE_COMMANDS ON)' srcs/CMakeLists.txt
     echo "Building to generate compile commands..."
-    spack mpd build -G Ninja -j\$CETPKG_J &>/dev/null
+    spack mpd build -j\$CETPKG_J &>/dev/null
   fi
   for relpath in \$@;do
     path=\`realpath --relative-to=\$base \$relpath\`

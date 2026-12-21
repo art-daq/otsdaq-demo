@@ -12,7 +12,7 @@ STARTUP_TIMEOUT_SECONDS = 120
 
 
 def available_port_block():
-    candidates = list(range(20000, 30000))
+    candidates = list(range(15000, 20000, 30000))
     random.SystemRandom().shuffle(candidates)
     for port in candidates:
         sockets = []

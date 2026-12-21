@@ -181,7 +181,7 @@ def main():
         user_data = env.get("USER_DATA")
         hostname = (env.get("HOSTNAME") or socket.gethostname()).split(".", 1)[0]
         if user_data:
-            log_file = Path(user_data) / "Logs" / f"ots_quiet_run-wiz-{hostname}.txt"
+            log_file = Path(user_data) / "Logs" / f"otsdaq_quiet_run-wiz-{hostname}.txt"
             print(f"OTS wizard startup log ({log_file}):", file=sys.stderr)
             if log_file.is_file():
                 contents = log_file.read_text(errors="replace")

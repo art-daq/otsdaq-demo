@@ -4,6 +4,7 @@ import random
 import signal
 import socket
 import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -125,7 +126,7 @@ def stop_ots(process, env, user_data):
         raise RuntimeError(kill_error)
 
 
-def main():
+def run_startup_test():
     port = available_port_block()
     env = os.environ.copy()
     env["OTS_WIZ_MODE_MAIN_PORT"] = str(port)
@@ -170,6 +171,28 @@ def main():
         )
     finally:
         stop_ots(process, env, user_data)
+
+
+def main():
+    try:
+        run_startup_test()
+    except Exception:
+        env = os.environ
+        user_data = env.get("USER_DATA")
+        hostname = (env.get("HOSTNAME") or socket.gethostname()).split(".", 1)[0]
+        if user_data:
+            log_file = Path(user_data) / "Logs" / f"ots_quiet_run-wiz-{hostname}.txt"
+            print(f"OTS wizard startup log ({log_file}):", file=sys.stderr)
+            if log_file.is_file():
+                contents = log_file.read_text(errors="replace")
+                print(
+                    contents,
+                    file=sys.stderr,
+                    end="" if contents.endswith("\n") else "\n",
+                )
+            else:
+                print("Log file does not exist.", file=sys.stderr)
+        raise
 
 
 if __name__ == "__main__":
